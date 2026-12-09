@@ -28,11 +28,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx prisma generate --schema apps/api/prisma/schema.prisma
-      - run: npx tsc --noEmit -p apps/api/tsconfig.json
-      - run: npm run build -w @codequest/web
-      - run: npm run test -w @codequest/api
+      - name: Prisma generate
+        run: npx prisma generate --schema apps/api/prisma/schema.prisma
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build web
+        run: npm run build -w @codequest/web
+      - name: Build runner
+        run: npm run build -w @codequest/runner
+      - name: Unit tests
+        run: npm run test -w @codequest/api
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: npm audit --audit-level=high
+      - name: Audit dependencies
+        run: npm audit --audit-level=high

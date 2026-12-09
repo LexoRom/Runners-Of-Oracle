@@ -1,4 +1,6 @@
-# CodeQuest — Plateforme de défis informatiques
+# Runners Of Oracle — plateforme de défis informatiques
+
+Runners Of ORACLE est une plateforme d’apprentissage et de compétition où des développeurs, seuls ou en équipe, relèvent des défis informatiques. Projet réalisé dans le cadre de la 3e année de BUT informatique.
 
 Monorepo conforme à la spécification fonctionnelle et technique (v1.0).
 
