@@ -44,8 +44,8 @@ services:
 
   api:
     build:
-      context: ./apps/api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/api/Dockerfile
     container_name: cq-api
     restart: unless-stopped
     environment:
@@ -70,8 +70,8 @@ services:
 
   web:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/web/Dockerfile
     container_name: cq-web
     restart: unless-stopped
     ports:
@@ -87,8 +87,8 @@ services:
 
   runner:
     build:
-      context: ./services/runner
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: services/runner/Dockerfile
     container_name: cq-runner
     restart: unless-stopped
     environment:
@@ -96,8 +96,6 @@ services:
       RUNNER_TIMEOUT_MS: 5000
     ports:
       - "4000:4000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   pgdata:

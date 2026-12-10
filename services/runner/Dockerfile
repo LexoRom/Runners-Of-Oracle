@@ -1,21 +1,29 @@
+# Contexte de build : racine du monorepo (lockfile unique).
+#   docker build -f services/runner/Dockerfile .
 FROM node:22-alpine AS builder
 WORKDIR /app
+ENV HUSKY=0
 
-COPY package*.json ./
+# Manifestes de tous les workspaces : `npm ci` exige le lockfile racine complet.
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY services/runner/package.json services/runner/package.json
+
 RUN npm ci
 
-COPY tsconfig.json ./
-COPY src ./src
-RUN npm run build
+COPY services/runner/tsconfig.json services/runner/
+COPY services/runner/src services/runner/src
+RUN npm run build -w @codequest/runner
 
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
 RUN addgroup -g 1001 -S nodejs && adduser -S runner -u 1001
-COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
+COPY --from=builder /app/services/runner/dist ./dist
+COPY --from=builder /app/services/runner/package.json ./package.json
 
 USER runner
 EXPOSE 4000

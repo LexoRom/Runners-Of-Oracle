@@ -7,7 +7,7 @@ Monorepo conforme à la spécification fonctionnelle et technique (v1.0).
 ## Démarrage rapide
 
 ```bash
-# 1. Infrastructure (PostgreSQL, Redis, MinIO, MailHog)
+# 1. Infrastructure (PostgreSQL, Redis)
 npm run infra:up
 
 # 2. Variables d'environnement
@@ -26,7 +26,6 @@ npm run dev:web
 - API : http://localhost:3000/api/v1
 - Swagger : http://localhost:3000/api/docs
 - Front : http://localhost:5173
-- MailHog : http://localhost:8025
 
 Comptes de démonstration (mot de passe `CodeQuest2026!`) :
 - `admin@codequest.local` (rôle ADMINISTRATEUR)
@@ -35,11 +34,10 @@ Comptes de démonstration (mot de passe `CodeQuest2026!`) :
 ## Structure
 
 ```
-apps/api        NestJS + Prisma + Swagger + Socket.IO
+apps/api        NestJS + Prisma + Swagger
 apps/web        Vite + React + TS + Tailwind + Monaco
-services/runner Node + Dockerode (sandbox JS/Python)
-infra/          nginx, init.sql
-docs/           API.md, content.json, ADR
+services/runner Node + node:vm (sandbox JavaScript)
+docs/           spécification, contenu pédagogique, OpenAPI
 ```
 
 ## Périmètre v1
