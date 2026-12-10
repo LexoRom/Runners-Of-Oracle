@@ -2,24 +2,37 @@
   "name": "runners-of-oracle",
   "version": "1.0.0",
   "private": true,
-  "description": "Runners Of ORACLE est une plateforme d’apprentissage et de compétition où des développeurs, seuls ou en équipe, relèvent des défis informatiques. C'est un projet réalisé dans le cadre de notre 3e année de BUT informatique.",
+  "description": "Runners Of ORACLE est une plateforme d’apprentissage et de compétition où des développeurs, seuls ou en équipe, relèvent des défis informatiques. Projet réalisé dans le cadre de la 3e année de BUT informatique.",
   "main": "index.js",
+  "type": "commonjs",
   "workspaces": [
     "apps/*",
     "services/*"
   ],
   "scripts": {
-    "prepare": "husky install",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @codequest/api",
+    "dev:web": "npm run dev -w @codequest/web",
+    "dev:runner": "npm run dev -w @codequest/runner",
+    "build": "npm run build -w @codequest/api && npm run build -w @codequest/web",
+    "typecheck": "npm run typecheck -w @codequest/api && npm run typecheck -w @codequest/web",
+    "test": "npm run test -w @codequest/api",
+    "db:migrate": "npm run db:migrate -w @codequest/api",
+    "db:seed": "npm run db:seed -w @codequest/api",
+    "db:generate": "npm run db:generate -w @codequest/api",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:ps": "docker compose ps",
     "lint": "eslint \"**/*.{ts,tsx,js,jsx}\"",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yaml}\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yaml}\"",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/LexoRom/Runners-Of-Oracle.git"
   },
   "keywords": [],
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/LexoRom/Runners-Of-Oracle/issues"
   },
@@ -27,8 +40,13 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "concurrently": "^9.1.2",
     "eslint": "^10.14.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.75.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

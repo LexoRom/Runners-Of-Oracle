@@ -1,29 +1,61 @@
-name: CI Pipeline
+name: CI
 
 on:
   pull_request:
+  push:
     branches: [main]
 
+env:
+  DATABASE_URL: postgresql://codequest:codequest@localhost:5432/codequest?schema=public
+  JWT_SECRET: ci-only-secret-change-me
+  HUSKY: '0'
+
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
-  validate:
-    name: Lint & Code Validation
+  quality:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: 20
-          cache: 'npm'
-
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - name: Install dependencies
         run: npm ci
-
-      - name: Check code formatting (Prettier)
-        run: npx prettier --check "**/*.{ts,tsx,js,jsx,json,md,yaml}"
-
-      - name: Run ESLint
+      - name: Prisma generate
+        run: npx prisma generate --schema apps/api/prisma/schema.prisma
+      - name: Lint
         run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build API
+        run: npm run build -w @codequest/api
+      - name: Build web
+        run: npm run build -w @codequest/web
+      - name: Build runner
+        run: npm run build -w @codequest/runner
+      - name: Unit tests
+        run: npm run test -w @codequest/api
+      - name: Secret scanning (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  images:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f apps/api/Dockerfile -t codequest-api:ci .
+      - name: Build web image
+        run: docker build -f apps/web/Dockerfile -t codequest-web:ci .
+      - name: Build runner image
+        run: docker build -f services/runner/Dockerfile -t codequest-runner:ci .
