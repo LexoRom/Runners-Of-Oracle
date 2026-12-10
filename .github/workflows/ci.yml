@@ -8,6 +8,8 @@ on:
 env:
   DATABASE_URL: postgresql://codequest:codequest@localhost:5432/codequest?schema=public
   JWT_SECRET: ci-only-secret-change-me
+  # ENCRYPTION_KEY n'est pas définie en CI : le module crypto utilise sa clé
+  # de développement déterministe hors production (voir apps/api/src/lib/crypto.ts).
   HUSKY: '0'
 
 permissions:
