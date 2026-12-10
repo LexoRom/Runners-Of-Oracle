@@ -7,10 +7,6 @@ app.use(express.json({ limit: '1mb' }));
 const PORT = Number(process.env.RUNNER_PORT ?? 4000);
 const TIMEOUT_MS = Number(process.env.RUNNER_TIMEOUT_MS ?? 5000);
 
-function clamp(v: number, lo: number, hi: number) {
-  return Math.max(lo, Math.min(hi, v));
-}
-
 function runJs(code: string, tests: { input: any; expected: any }[]) {
   const sandbox: any = { console: { log: () => {} } };
   vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
@@ -84,6 +80,5 @@ app.post('/run', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
   console.log(`Runner prêt sur http://localhost:${PORT} (isolation node:vm, prototype)`);
 });

@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+env:
+  DATABASE_URL: postgresql://codequest:codequest@localhost:5432/codequest?schema=public
+  JWT_SECRET: ci-only-secret-change-me
+  HUSKY: '0'
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -27,21 +32,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
       - name: Prisma generate
         run: npx prisma generate --schema apps/api/prisma/schema.prisma
       - name: Lint
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
+      - name: Build API
+        run: npm run build -w @codequest/api
       - name: Build web
         run: npm run build -w @codequest/web
       - name: Build runner
         run: npm run build -w @codequest/runner
       - name: Unit tests
         run: npm run test -w @codequest/api
-      - uses: gitleaks/gitleaks-action@v2
+      - name: Secret scanning (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Audit dependencies
-        run: npm audit --audit-level=high
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high

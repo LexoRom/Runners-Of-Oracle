@@ -1,5 +1,6 @@
 import {
   Body,
+  NotFoundException,
   Controller,
   Get,
   Module,
@@ -12,7 +13,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PrismaService } from '../../prisma/prisma.module';
-import { AuthUser, CurrentUser, JwtAuthGuard, Roles, RolesGuard } from '../../common';
+import { JwtAuthGuard, Roles, RolesGuard } from '../../common';
 
 class ChallengeFilterDto {
   @IsOptional() @IsString() theme?: string;
@@ -48,7 +49,7 @@ export class ChallengesController {
       where: { slug },
       include: { theme: true, versions: { orderBy: { version: 'desc' }, take: 1 } },
     });
-    if (!challenge) throw new (require('@nestjs/common').NotFoundException)('Défi introuvable');
+    if (!challenge) throw new NotFoundException('Défi introuvable');
     // On ne renvoie jamais les tests ni la solution de référence (§8, §9)
     const { testsEncrypted: _t, referenceSolutionEncrypt: _r, ...version } = challenge.versions[0] ?? ({} as any);
     return { ...challenge, version };

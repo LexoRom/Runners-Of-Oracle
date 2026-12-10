@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/api/client';
-import type { Challenge, Theme } from '@/types';
+import type { Challenge } from '@/types';
 import Card from '@/components/Card';
 import Button from '@/components/Button';
 
